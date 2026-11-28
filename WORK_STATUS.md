@@ -153,6 +153,19 @@ in this session. This file preserves context when a new session opens the repo.
   pillars (ZeroToAct intentionally hides this sidebar on desktop, unchanged).
   All 14 `browser-smoke.py`, all 8 `playlist-browser.py`, 11 `playback.test.cjs`,
   8 `playlist.test.cjs`, and `performance-smoke.py` budgets pass.
+- [x] Mobile aesthetic pass on the expanded channel detail panel (icon/title/
+  description/link/status, stacked under the video on phone widths). Removed
+  a vestigial, unstyled `<span></span>` trailing each of the 5 hand-authored
+  tab blocks (no CSS or JS ever referenced it) that was adding an extra ~11px
+  of dead space below the card's content on mobile; top/bottom padding is now
+  symmetric (~28px each) across all 5 cards instead of ~28px top / ~39px
+  bottom. No visual change on desktop, where the single flexed child already
+  filled the card. Also fixed ZeroToAct's hand-authored description, which
+  still read "...and an annual gathering" after Global Builder Summit became
+  its own pillar for that gathering — now matches its trimmed `pillarsData`
+  tagline. All 14 `browser-smoke.py`, all 8 `playlist-browser.py`, 11
+  `playback.test.cjs`, 8 `playlist.test.cjs`, and `performance-smoke.py`
+  budgets pass.
 
 Automatic execution after session expiry is unavailable: no automation tool is
 exposed. Reopening this repository preserves these instructions but does not
