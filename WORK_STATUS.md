@@ -166,6 +166,38 @@ in this session. This file preserves context when a new session opens the repo.
   tagline. All 14 `browser-smoke.py`, all 8 `playlist-browser.py`, 11
   `playback.test.cjs`, 8 `playlist.test.cjs`, and `performance-smoke.py`
   budgets pass.
+- [x] Reordered the five pillars to Global Builder Summit, ZeroToAct,
+  Chronicles of Innovation, The Builders, Books (previously Chronicles,
+  ZeroToAct, Summit, Builders, Books). Since the "Pillars" tab row is
+  hand-authored per position (not data-driven), this swapped `pillarsData[0]`
+  and `pillarsData[2]` (GBS ↔ Chronicles of Innovation) and swapped the
+  content of the DOM Tab 0/Tab 2 blocks to match, keeping their `pillars.0`/
+  `pillars.2` bindings; ZeroToAct (index 1), The Builders (3) and Books (4)
+  were untouched. The Pillar list sidebar and mobile nav (`sc-for`-driven)
+  picked up the new order automatically. Global Builder Summit is now the
+  default landing pillar, so its local video autoplays on first load instead
+  of Chronicles of Innovation's YouTube embed.
+  This default-channel change broke three things the test suite assumed, now
+  fixed: (1) `page.goto`/`page.reload` with `wait_until='networkidle'` never
+  resolved once a real autoplaying local video (continuous range requests)
+  could be the landing channel, in `browser-smoke.py`, `performance-smoke.py`
+  and `playlist-browser.py` — switched to `wait_until='load'`; (2) the hero
+  entrance-animation settle wait in `browser-smoke.py` was a fixed 600ms,
+  tuned for a landing channel with no real media decode competing for the
+  main thread — replaced with an explicit wait on
+  `document.getAnimations()` finishing; (3) `playlist.test.cjs` had two tests
+  hardcoding pillar index 0/1 as "the two YouTube-playlist channels" —
+  replaced with lookups by capability (`pillarsData[i].videos`) and by
+  `!portrait` where the test specifically needed a landscape one, so a future
+  reorder won't silently break them again. `browser-smoke.py` and
+  `playlist-browser.py` also had position-dependent clicks/index math from
+  the prior Summit-insertion work; replaced with name-based clicks and
+  explicit (index, name) pairs. All five test files pass on the new order:
+  `browser-smoke.py` (14 layouts), `playback.test.cjs` (11), `playlist.test.cjs`
+  (8), `playlist-browser.py` (8), `performance-smoke.py` (payload/FCP/CLS
+  budgets). New videos for Chronicles of Innovation and ZeroToAct were
+  requested in the same message but not yet supplied; pending the user
+  sharing the files/links.
 
 Automatic execution after session expiry is unavailable: no automation tool is
 exposed. Reopening this repository preserves these instructions but does not

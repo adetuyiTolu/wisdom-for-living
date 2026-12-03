@@ -11,9 +11,10 @@ function component(desktop=true){
  const c=context.instance;c.state.active=1;c.state.activeVideoIndex=1;
  return c;
 }
+function videoPillarIndices(c){return c.pillarsData.map((p,i)=>p.videos?i:-1).filter(i=>i>=0);}
 test('every click in both playlists requests only that exact video ID',()=>{
  const c=component();
- for(const pillarIndex of [0,1]){
+ for(const pillarIndex of videoPillarIndices(c)){
   c.state.active=pillarIndex;c.state.activeVideoIndex=pillarIndex;const p=c.getVideoPillar();
   for(const [i,video] of p.videos.entries()){
    c._playback={restartVideo(){},capture(){c.state.playingVideoId=p.videos[(i+1)%p.videos.length].id;}};
@@ -53,7 +54,7 @@ test('reselecting the original video after auto-advance recreates its player',()
 
 test('desktop playlist stays open on selection; mobile overlay closes',()=>{
  for(const desktop of [true,false]){
-  const c=component(desktop);c.state.active=0;c.state.activeVideoIndex=0;c.state.playlistOpen=true;c.selectVideo(c.getVideoPillar().videos[1].id);
+  const c=component(desktop);const pillarIndex=c.pillarsData.findIndex(p=>p.videos&&!p.portrait);c.state.active=pillarIndex;c.state.activeVideoIndex=pillarIndex;c.state.playlistOpen=true;c.selectVideo(c.getVideoPillar().videos[1].id);
   assert.equal(c.state.playlistOpen,desktop);
  }
 });

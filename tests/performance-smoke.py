@@ -18,7 +18,10 @@ with sync_playwright() as p:
    cdp.send('Network.enable')
    cdp.send('Emulation.setCPUThrottlingRate',{'rate':4})
    cdp.send('Network.emulateNetworkConditions',{'offline':False,'latency':150,'downloadThroughput':200000,'uploadThroughput':90000})
-  page.goto(os.environ.get('WFL_TEST_URL','http://127.0.0.1:8001'),wait_until='networkidle')
+  # 'load' rather than 'networkidle': the default channel autoplays a local
+  # video, whose ongoing range requests (especially under throttling) can
+  # keep the network from ever idling.
+  page.goto(os.environ.get('WFL_TEST_URL','http://127.0.0.1:8001'),wait_until='load')
   page.evaluate('document.fonts.ready')
   page.wait_for_timeout(500)
   assert page.locator('h1').is_visible()
