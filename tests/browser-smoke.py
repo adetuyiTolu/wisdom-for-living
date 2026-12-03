@@ -8,9 +8,11 @@ with sync_playwright() as p:
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.route('https://**/*',lambda route: route.abort())
-  page.goto(os.environ.get('WFL_TEST_URL','http://127.0.0.1:8001'),wait_until='networkidle')
+  # 'load' rather than 'networkidle': the default channel autoplays a local
+  # video, whose ongoing range requests can keep the network from ever idling.
+  page.goto(os.environ.get('WFL_TEST_URL','http://127.0.0.1:8001'),wait_until='load')
   page.evaluate('document.fonts.ready')
-  page.wait_for_timeout(600)  # Let the intentional entrance animations finish before measuring clipping.
+  page.evaluate('Promise.all(document.getAnimations().map(a => a.finished))')  # Let the intentional entrance animations finish before measuring clipping.
   assert page.locator('main').count()==1
   resources=page.evaluate('performance.getEntriesByType("resource").map(r=>r.name)')
   assert not any('unpkg.com' in r or 'fonts.googleapis.com' in r or 'fonts.gstatic.com' in r for r in resources),resources
@@ -22,6 +24,13 @@ with sync_playwright() as p:
   assert not errors,errors
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),f'overflow {width}'
   assert page.locator('[data-sound-button]').count()==0
+  # Default landing is Global Builder Summit (index 0); select Chronicles of
+  # Innovation explicitly so the following checks exercise its YouTube iframe.
+  if width<=820:
+   page.locator('[data-mobile-nav]').get_by_role('button',name='Chronicles of Innovation',exact=True).click()
+  else:
+   page.locator('[data-screen-label="Pillars"]').get_by_role('button',name='Chronicles of Innovation',exact=True).click()
+  page.wait_for_timeout(500)
   # COI fills its media stage; transport stays in a separate toolbar.
   coi_frame=page.locator('[data-video-stage]').bounding_box()
   coi_video=page.locator('iframe').bounding_box()
@@ -116,9 +125,9 @@ with sync_playwright() as p:
    assert page.locator('[data-screen-label="Pillar list"]').is_visible()
    assert page.locator('[data-player-area]').evaluate("e=>getComputedStyle(e).paddingTop")=='0px'
   # Local films use the full available frame, including their native controls.
-  for channel_index in [2,3,4]:
+  for channel_index,channel_name in [(0,'Global Builder Summit'),(3,'The Builders'),(4,'Books')]:
    if width<=820:
-    page.locator('[data-mobile-nav]').get_by_role('button',name=['Global Builder Summit','The Builders','Books'][channel_index-2],exact=True).click()
+    page.locator('[data-mobile-nav]').get_by_role('button',name=channel_name,exact=True).click()
    else:
     channels.nth(channel_index).click()
    page.wait_for_timeout(500)
@@ -128,7 +137,7 @@ with sync_playwright() as p:
    assert movie['width']>=frame['width']-.5 or movie['height']>=frame['height']-.5,(frame,movie)
    page.evaluate('window.existingVideo=document.querySelector("video")')
    if width<=820:
-    page.locator('[data-mobile-nav]').get_by_role('button',name=['Global Builder Summit','The Builders','Books'][channel_index-2],exact=True).click()
+    page.locator('[data-mobile-nav]').get_by_role('button',name=channel_name,exact=True).click()
    else:
     channels.nth(channel_index).click()
    assert page.evaluate('window.existingVideo===document.querySelector("video")'), 'Selecting the active channel should not reload media'
@@ -155,7 +164,7 @@ with sync_playwright() as p:
    saved=page.evaluate("JSON.parse(localStorage.getItem('wfl.watch.v1'))")
    assert saved['activeVideoIndex']==3,saved
    assert saved['positions']['local:./videos/the-builders-intro.mp4']>=11,saved
-   page.reload(wait_until='networkidle')
+   page.reload(wait_until='load')
    page.wait_for_function("document.querySelector('video')?.currentTime >= 11")
    page.wait_for_function('(expected) => Math.abs(scrollY - expected) <= 2',arg=saved['scrollY'])
    print('PASS reload restores channel, local playback time and page position')

@@ -35,10 +35,11 @@ with sync_playwright() as p:
    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.add_init_script(MOCK_YOUTUBE)
    page.route('https://**/*',lambda route:route.abort())
-   page.goto(os.environ.get('WFL_TEST_URL','http://127.0.0.1:8001'),wait_until='networkidle')
-   if channel=='ZeroToAct':
-    if width<821:page.locator('[data-mobile-nav]').get_by_role('button',name=channel,exact=True).click()
-    else:page.locator('[data-screen-label="Pillars"]').get_by_role('button',name=channel,exact=True).click()
+   # 'load' rather than 'networkidle': the default channel autoplays a local
+   # video, whose ongoing range requests can keep the network from ever idling.
+   page.goto(os.environ.get('WFL_TEST_URL','http://127.0.0.1:8001'),wait_until='load')
+   if width<821:page.locator('[data-mobile-nav]').get_by_role('button',name=channel,exact=True).click()
+   else:page.locator('[data-screen-label="Pillars"]').get_by_role('button',name=channel,exact=True).click()
    page.wait_for_function('(n)=>document.querySelectorAll("[data-playlist-item]").length===n',arg=count)
    entries=page.locator('[data-playlist-item]').evaluate_all('(rows)=>rows.map(r=>({id:r.dataset.videoId,title:r.innerText}))')
    assert len(entries)==count
