@@ -195,9 +195,31 @@ in this session. This file preserves context when a new session opens the repo.
   explicit (index, name) pairs. All five test files pass on the new order:
   `browser-smoke.py` (14 layouts), `playback.test.cjs` (11), `playlist.test.cjs`
   (8), `playlist-browser.py` (8), `performance-smoke.py` (payload/FCP/CLS
-  budgets). New videos for Chronicles of Innovation and ZeroToAct were
-  requested in the same message but not yet supplied; pending the user
-  sharing the files/links.
+  budgets).
+- [x] Added the new videos for Chronicles of Innovation and ZeroToAct, found
+  by checking their YouTube playlists directly (playlist pages render with
+  real Playwright navigation; individual watch pages are still blocked) and
+  cross-checking titles/IDs against the existing arrays to find exactly what
+  was new, rather than waiting on uploads:
+  - Chronicles of Innovation (`PLX-5gsq5-pTg`, 5 videos total): added
+    `HuToNIatJCs` "Bread From Air, Death From Air — The Man Who Fed the World
+    and Poisoned It" at the top. Also refreshed `xprFFq5yy1k`'s title, which
+    the channel retitled on YouTube from "How a Simple Box Changed Global
+    Trade: The Shipping Container" to "How a Steel Container Quietly Rewired
+    Global Trade: The Box That Built the Modern World" (same video, same
+    position — confirmed via its unchanged relative upload date).
+  - ZeroToAct (`PLX_mgoh4inS4`, 18 videos total): added `bt1dIuqQAzo` "The
+    Market Repriced a Person" at the top, dated Nov 29, 2026 — sourced
+    exactly from zerotoact.com's `/signals/feed.xml` (title and theme match;
+    YouTube's own relative label was off by a day). The raw YouTube title had
+    an export-artifact suffix ("...1080p caption"); used the clean title from
+    the Signal article instead.
+  - `tests/playlist-browser.py`'s hardcoded counts updated: Chronicles of
+    Innovation 4→5, ZeroToAct 17→18. All five test files pass:
+    `browser-smoke.py` (14 layouts), `playback.test.cjs` (11),
+    `playlist.test.cjs` (8), `playlist-browser.py` (8, new counts),
+    `performance-smoke.py` (budgets). Verified via Playwright that both new
+    videos render first in their playlists with correct ID/title/date.
 
 Automatic execution after session expiry is unavailable: no automation tool is
 exposed. Reopening this repository preserves these instructions but does not
