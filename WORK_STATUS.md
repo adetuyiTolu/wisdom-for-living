@@ -220,6 +220,13 @@ in this session. This file preserves context when a new session opens the repo.
     `playlist.test.cjs` (8), `playlist-browser.py` (8, new counts),
     `performance-smoke.py` (budgets). Verified via Playwright that both new
     videos render first in their playlists with correct ID/title/date.
+- [x] Added a third line to the hero H1, continuing the existing "Insight
+  sees. / Wisdom builds." pair: "Integrity sustains." Updated
+  `browser-smoke.py`'s exact-text assertion to match. Verified via
+  Playwright screenshots at desktop, mobile and the tightest short-landscape
+  width (844x390) that the three-line headline still fits cleanly. All 14
+  `browser-smoke.py`, 8 `playlist-browser.py`, 11 `playback.test.cjs`, 8
+  `playlist.test.cjs` and `performance-smoke.py` checks pass.
 
 Automatic execution after session expiry is unavailable: no automation tool is
 exposed. Reopening this repository preserves these instructions but does not
