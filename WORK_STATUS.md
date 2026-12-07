@@ -227,6 +227,10 @@ in this session. This file preserves context when a new session opens the repo.
   width (844x390) that the three-line headline still fits cleanly. All 14
   `browser-smoke.py`, 8 `playlist-browser.py`, 11 `playback.test.cjs`, 8
   `playlist.test.cjs` and `performance-smoke.py` checks pass.
+- [x] Reverted the hero H1 back to two lines ("Insight sees. / Wisdom
+  builds."), removing "Integrity sustains." at the user's request shortly
+  after it was added. Reverted `browser-smoke.py`'s exact-text assertion to
+  match. All five test files pass.
 
 Automatic execution after session expiry is unavailable: no automation tool is
 exposed. Reopening this repository preserves these instructions but does not

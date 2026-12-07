@@ -20,7 +20,7 @@ with sync_playwright() as p:
   for child in page.locator('[data-screen-label="Hero"] > h1, [data-screen-label="Hero"] > p').all():
    box=child.bounding_box()
    assert box['y']>=hero['y']-1 and box['y']+box['height']<=hero['y']+hero['height']+1,(width,height,hero,box)
-  assert page.locator('h1').inner_text()=='Insight sees.\nWisdom builds.\nIntegrity sustains.'
+  assert page.locator('h1').inner_text()=='Insight sees.\nWisdom builds.'
   assert not errors,errors
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),f'overflow {width}'
   assert page.locator('[data-sound-button]').count()==0
